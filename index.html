@@ -645,6 +645,21 @@ footer a:hover{color:var(--rosa)}
   </div>
 </section>
 
+<section id="agujetas">
+  <div class="wrap">
+    <div class="head rv"><h2>Las <em>agujetas</em></h2><div class="r lbl" id="agst">Queda 1</div></div>
+    <div class="rv" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:26px;align-items:center;max-width:860px">
+      <div class="cimg" style="border:4px solid var(--tinta)"><img src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 300%22%3E%3Crect width=%22400%22 height=%22300%22 fill=%22%23DCD6C8%22/%3E%3Cg fill=%22none%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M60 215c35-70 70 40 105-30s70 40 105-30 45-15 75-45%22 stroke=%22%23101014%22 stroke-width=%2220%22/%3E%3Cpath d=%22M60 215c35-70 70 40 105-30s70 40 105-30 45-15 75-45%22 stroke=%22%23FFC800%22 stroke-width=%2213%22/%3E%3Cpath d=%22M60 215c35-70 70 40 105-30s70 40 105-30 45-15 75-45%22 stroke=%22%23101014%22 stroke-width=%222%22 stroke-dasharray=%222 9%22/%3E%3Cpath d=%22M50 120c40 60 75-45 110 15s75-45 110 15 50 25 80 55%22 stroke=%22%23101014%22 stroke-width=%2220%22/%3E%3Cpath d=%22M50 120c40 60 75-45 110 15s75-45 110 15 50 25 80 55%22 stroke=%22%23E6007E%22 stroke-width=%2213%22/%3E%3Cpath d=%22M50 120c40 60 75-45 110 15s75-45 110 15 50 25 80 55%22 stroke=%22%23101014%22 stroke-width=%222%22 stroke-dasharray=%222 9%22/%3E%3C/g%3E%3Cg stroke=%22%23101014%22 stroke-width=%224%22 fill=%22%23EDE9E0%22%3E%3Crect x=%2230%22 y=%22204%22 width=%2238%22 height=%2216%22 rx=%224%22 transform=%22rotate(-62 49 212)%22/%3E%3Crect x=%22330%22 y=%2298%22 width=%2238%22 height=%2216%22 rx=%224%22 transform=%22rotate(-48 349 106)%22/%3E%3Crect x=%2222%22 y=%22108%22 width=%2238%22 height=%2216%22 rx=%224%22 transform=%22rotate(52 41 116)%22/%3E%3Crect x=%22334%22 y=%22200%22 width=%2238%22 height=%2216%22 rx=%224%22 transform=%22rotate(44 353 208)%22/%3E%3C/g%3E%3C/svg%3E" alt="Agujetas" style="display:block"></div>
+      <div>
+        <div style="font-family:var(--D);font-weight:900;font-size:44px;line-height:.9;text-transform:uppercase">Agujetas Mancha</div>
+        <div style="font-family:var(--D);font-weight:900;font-size:34px;margin:8px 0 4px">$50 MXN</div>
+        <p style="font-size:14.5px;margin:0 0 6px;max-width:40ch">Un par de agujetas de repuesto. Envío gratis en Ciudad de México.</p>
+        <button type="button" class="take ckgo" data-name="Agujetas" style="width:100%;margin:14px 0 0">Comprar · $50 MXN</button>
+      </div>
+    </div>
+  </div>
+</section>
+
 <footer>
   <div class="wrap">
     <div class="fg">
@@ -751,7 +766,9 @@ footer a:hover{color:var(--rosa)}
     'El Cenizo': {mxn:3810,usd:199,sizes:[6.5,8,9.5,11],stock:2},
     'El Granizo':{mxn:3810,usd:199,sizes:[7.5,9,9.5,12],stock:2},
     'La Salina': {mxn:3810,usd:199,sizes:[9],stock:2},
-    'El Bayo':   {mxn:3810,usd:199,sizes:[8,10.5],stock:2}
+    'El Bayo':   {mxn:3810,usd:199,sizes:[8,10.5],stock:2},
+    'Agujetas':  {mxn:50,usd:3,sizes:['Única'],stock:1,noSize:true,link:'https://buy.stripe.com/7sY7sM60ne0jglZ8RK9MY04',
+                  dest:[{id:'cdmx',name:'Ciudad de México',eta:'2 días',mxn:0,usd:0,country:'México'}]}
   };
   var DEST=[
     {id:'mx',name:'México',eta:'2 días',mxn:0,usd:0,country:'México'},
@@ -764,11 +781,14 @@ footer a:hover{color:var(--rosa)}
   // Links de pago de Stripe, uno por destino (precio del par + envío). Vacío = se pide el link por correo.
   var STRIPE={mx:'https://buy.stripe.com/14AdRagF19K32v97NG9MY00',us:'https://buy.stripe.com/dRmcN6dsP4pJ8Tx2tm9MY01',la:'https://buy.stripe.com/6oUdRafAX6xR7Pt6JC9MY02',eu:'https://buy.stripe.com/9B69AUfAX8FZ3zdd809MY03'};
   var S={name:null,size:null,dest:null,pay:null,ref:null};
+  function dests(){ var it=SHOP[S.name]; return it&&it.dest?it.dest:DEST; }
+  function plink(){ var it=SHOP[S.name]; return (it&&it.link)||STRIPE[S.dest]; }
+  function szt(){ var it=SHOP[S.name]; return it&&it.noSize?'':'US '+S.size; }
 
   // estado de stock en las cartas
   document.querySelectorAll('.take').forEach(function(b){
     var it=SHOP[b.dataset.name], im=document.querySelector('.cimg img[alt="'+b.dataset.name+'"]'), card=im?im.closest('.face'):null, st=card?card.querySelector('.cnum .st'):null;
-    if(!it||it.stock<1){ b.disabled=true; b.textContent='Agotada'; if(st){st.textContent='Agotada';st.classList.add('sold');} }
+    if(!it||it.stock<1){ b.disabled=true; b.textContent='Agotada'; if(st){st.textContent='Agotada';st.classList.add('sold');} if(b.dataset.name==='Agujetas'&&$('agst')) $('agst').textContent='Agotada'; }
     else if(st){ st.textContent=it.stock===1?'Queda 1 par':'Quedan '+it.stock+' pares'; }
     b.addEventListener('click',function(e){ e.stopPropagation(); if(!b.disabled) openCk(b.dataset.name,im); });
   });
@@ -781,26 +801,29 @@ footer a:hover{color:var(--rosa)}
 
   function openCk(name,im){
     var it=SHOP[name]; S={name:name,size:it.sizes.length===1?it.sizes[0]:null,dest:null,pay:null,ref:null};
-    $('ckn').textContent=name; $('ckpp').textContent='US$'+it.usd+' · '+m(it.mxn);
+    $('ckn').textContent=name; $('ckpp').textContent=(it.usd>=10?'US$'+it.usd+' · ':'')+m(it.mxn);
     $('cki').src=im?im.src:''; $('cki').alt=name;
+    $('cksizes').closest('.cks').style.display=it.noSize?'none':'';
     $('cksizes').innerHTML=it.sizes.map(function(s){return '<button type="button" class="chip'+(S.size===s?' on':'')+'" data-s="'+s+'">'+s+'</button>';}).join('');
-    $('ckdest').innerHTML=DEST.map(function(d){return '<button type="button" class="chip" data-d="'+d.id+'">'+d.name+'<small>'+d.eta+' · '+(d.mxn?'envío '+m(d.mxn):'envío incluido')+'</small></button>';}).join('');
+    if(dests().length===1) S.dest=dests()[0].id;
+    $('ckdest').innerHTML=dests().map(function(d){return '<button type="button" class="chip'+(S.dest===d.id?' on':'')+'" data-d="'+d.id+'">'+d.name+'<small>'+d.eta+' · '+(d.mxn?'envío '+m(d.mxn):'envío incluido')+'</small></button>';}).join('');
+    if(S.dest&&dest().country) $('f_p').value=dest().country;
     $('ckerr').textContent=''; show(1); totals();
     $('ck').classList.add('on'); $('ck').scrollTop=0; document.body.style.overflow='hidden';
   }
   function closeCk(){ $('ck').classList.remove('on'); document.body.style.overflow=''; }
   function show(n){ $('ck1').style.display=n===1?'':'none'; $('ck2').style.display=n===2?'':'none'; $('ckt').textContent=n===1?'Tu pedido':'Pago'; $('ck').scrollTop=0; }
-  function dest(){ for(var i=0;i<DEST.length;i++) if(DEST[i].id===S.dest) return DEST[i]; return null; }
+  function dest(){ var L=dests(); for(var i=0;i<L.length;i++) if(L[i].id===S.dest) return L[i]; return null; }
   function sum(){ var it=SHOP[S.name],d=dest(); return {mxn:it.mxn+(d?d.mxn:0),usd:it.usd+(d?d.usd:0)}; }
   function totals(){
     var it=SHOP[S.name],d=dest(),t=sum();
-    var html='<div><span>'+S.name+(S.size?' · US '+S.size:'')+'</span><span>'+m(it.mxn)+'</span></div>'+
+    var html='<div><span>'+S.name+(S.size&&szt()?' · '+szt():'')+'</span><span>'+m(it.mxn)+'</span></div>'+
       '<div><span>Envío'+(d?' · '+d.name+' · '+d.eta:'')+'</span><span>'+(d?(d.mxn?m(d.mxn):'Incluido'):'Elige destino')+'</span></div>'+
-      '<div class="T"><span>Total</span><span>'+m(t.mxn)+'<small>≈ US$'+t.usd+(d&&d.id!=='mx'?' · impuestos de importación no incluidos':'')+'</small></span></div>';
+      '<div class="T"><span>Total</span><span>'+m(t.mxn)+'<small>≈ US$'+t.usd+(d&&d.country!=='México'?' · impuestos de importación no incluidos':'')+'</small></span></div>';
     $('cktot').innerHTML=html; $('cktot2').innerHTML=html;
   }
   $('cksizes').addEventListener('click',function(e){ var b=e.target.closest('.chip'); if(!b)return;
-    S.size=+b.dataset.s; this.querySelectorAll('.chip').forEach(function(c){c.classList.toggle('on',c===b);}); totals(); });
+    S.size=isNaN(+b.dataset.s)?b.dataset.s:+b.dataset.s; this.querySelectorAll('.chip').forEach(function(c){c.classList.toggle('on',c===b);}); totals(); });
   $('ckdest').addEventListener('click',function(e){ var b=e.target.closest('.chip'); if(!b)return;
     S.dest=b.dataset.d; this.querySelectorAll('.chip').forEach(function(c){c.classList.toggle('on',c===b);});
     var d=dest(); if(d.country) $('f_p').value=d.country; else if($('f_p').value==='México') $('f_p').value=''; totals(); });
@@ -826,7 +849,7 @@ footer a:hover{color:var(--rosa)}
   function pick(p){ S.pay=p;
     document.querySelectorAll('#ckpay .chip').forEach(function(c){c.classList.toggle('on',c.dataset.pay===p);});
     $('pcard').style.display='';
-    var on=!!STRIPE[S.dest];
+    var on=!!plink();
     $('cksend2').textContent=on?'Pagar con tarjeta · '+m(sum().mxn):'Enviar pedido · pedir link';
     $('pcardnote').innerHTML=on
       ?'Pagas en la página segura de <b>Stripe</b> (Visa, Mastercard, Amex, Apple Pay, Google Pay). Ahí confirmas tu dirección de envío. Tu recibo llega a tu correo.<span style="display:block;margin-top:6px;font-style:italic;color:#5A5348">You pay on Stripe\'s secure page and confirm your shipping address there. Charged in MXN.</span>'
@@ -837,7 +860,7 @@ footer a:hover{color:var(--rosa)}
   function orderText(){
     var it=SHOP[S.name],d=dest(),t=sum();
     return ['PEDIDO MANCHA '+S.ref,'',
-      'Modelo: '+S.name,'Talla: US '+S.size,
+      'Modelo: '+S.name,'Talla: '+(szt()||'única'),
       'Destino: '+d.name+' ('+d.eta+')',
       'Precio: '+m(it.mxn),'Envío: '+(d.mxn?m(d.mxn)+' (DHL Express)':'incluido'),
       'TOTAL: '+m(t.mxn)+' (≈ US$'+t.usd+')',
@@ -846,13 +869,13 @@ footer a:hover{color:var(--rosa)}
       'Dirección: '+val('f_a'),'Ciudad: '+val('f_c'),'Estado/Provincia: '+val('f_s'),'CP: '+val('f_z'),'País: '+val('f_p')].join('\n');
   }
   function send(){
-    var sub='Pedido MANCHA '+S.ref+' · '+S.name+' US '+S.size;
+    var sub='Pedido MANCHA '+S.ref+' · '+S.name+(szt()?' '+szt():'');
     window.location.href='mailto:'+ORDERS+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(orderText());
     $('ckdone').style.display='';
   }
   function payCard(){
-    var u=STRIPE[S.dest]; if(!u){ send(); return; }
-    var id=(S.ref+'_'+S.name+'_US'+String(S.size).replace('.','-')).normalize('NFD').replace(/[^A-Za-z0-9_-]/g,'');
+    var u=plink(); if(!u){ send(); return; }
+    var id=(S.ref+'_'+S.name+(szt()?'_US'+String(S.size).replace('.','-'):'')).normalize('NFD').replace(/[^A-Za-z0-9_-]/g,'');
     window.location.href=u+(u.indexOf('?')<0?'?':'&')+'client_reference_id='+encodeURIComponent(id)+'&prefilled_email='+encodeURIComponent(val('f_e'));
   }
   $('cksend2').addEventListener('click',payCard);
