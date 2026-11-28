@@ -680,53 +680,19 @@ footer a:hover{color:var(--rosa)}
   <div class="ckb">
     <div class="ckh"><b id="ckt">Tu pedido</b><button type="button" id="ckx">Cerrar ✕</button></div>
 
-    <!-- paso 1 -->
     <div id="ck1">
       <div class="ckp"><img id="cki" alt=""><div><div class="nm" id="ckn"></div><div class="pp" id="ckpp"></div></div></div>
 
-      <div class="cks"><h4><i>1</i>Talla <span style="font-family:var(--B);font-weight:600;font-size:12px;letter-spacing:0;text-transform:none">US · <a href="#boleto" id="cksz" style="text-decoration:underline">ver tabla</a></span></h4>
+      <div class="cks" id="cksw"><h4><i>1</i>Talla <span style="font-family:var(--B);font-weight:600;font-size:12px;letter-spacing:0;text-transform:none">US · <a href="#boleto" id="cksz" style="text-decoration:underline">ver tabla</a></span></h4>
         <div class="chips" id="cksizes"></div></div>
 
-      <div class="cks"><h4><i>2</i>¿A dónde va?</h4>
+      <div class="cks"><h4><i id="ckdn">2</i>¿A dónde va?</h4>
         <div class="dest" id="ckdest"></div></div>
-
-      <div class="cks"><h4><i>3</i>Tus datos</h4>
-        <div class="fld">
-          <div class="w"><label for="f_n">Nombre completo</label><input id="f_n" autocomplete="name"></div>
-          <div><label for="f_e">Email</label><input id="f_e" type="email" autocomplete="email" inputmode="email"></div>
-          <div><label for="f_t">Teléfono / WhatsApp</label><input id="f_t" type="tel" autocomplete="tel" inputmode="tel"></div>
-          <div class="w"><label for="f_a">Calle y número</label><input id="f_a" autocomplete="street-address"></div>
-          <div><label for="f_c">Ciudad</label><input id="f_c" autocomplete="address-level2"></div>
-          <div><label for="f_s">Estado / Provincia</label><input id="f_s" autocomplete="address-level1"></div>
-          <div><label for="f_z">Código postal</label><input id="f_z" autocomplete="postal-code"></div>
-          <div><label for="f_p">País</label><input id="f_p" autocomplete="country-name"></div>
-        </div></div>
 
       <div class="tot" id="cktot"></div>
       <p class="ckerr" id="ckerr"></p>
-      <button type="button" class="ckgo" id="ckgo">Continuar al pago</button>
-      <p class="note" style="text-align:center">Sin cuenta, sin contraseña. Un minuto.</p>
-    </div>
-
-    <!-- paso 2 -->
-    <div id="ck2" style="display:none">
-      <div class="ref"><span>Tu referencia</span><b id="ckref"></b></div>
-      <div class="cks" style="padding-top:0"><h4><i>4</i>Pago con tarjeta</h4>
-        <div class="dest" id="ckpay">
-                    <button type="button" class="chip" data-pay="card">Tarjeta<small>Pago seguro con Stripe. Visa, Mastercard, Amex. Any country.</small></button>
-        </div></div>
-
-      <div id="pcard" style="display:none;margin-top:16px">
-        <div class="tot" id="cktot2" style="margin-top:0"></div>
-        <p class="note" id="pcardnote"></p>
-        <button type="button" class="ckgo" id="cksend2">Pagar con tarjeta</button>
-      </div>
-
-      <div id="ckdone" style="display:none">
-        <p class="note" style="margin-top:20px"><b>¿No se abrió tu correo?</b> Copia tu pedido y mándalo a <b>pedidos@wearmancha.com</b>.</p>
-        <button type="button" class="ckgo alt" id="ckcopy">Copiar mi pedido</button>
-      </div>
-      <button type="button" class="ckgo alt" id="ckback">← Cambiar talla o datos</button>
+      <button type="button" class="ckgo" id="ckgo">Pagar con tarjeta</button>
+      <p class="note" style="text-align:center">Pagas en la página segura de <b>Stripe</b> con tarjeta, Apple Pay o Google Pay. Ahí escribes tu dirección de envío, una sola vez.<span style="display:block;margin-top:6px;font-style:italic;color:#5A5348">Secure checkout by Stripe. You enter your shipping address there. Charged in MXN.</span></p>
     </div>
   </div>
 </div>
@@ -799,93 +765,54 @@ footer a:hover{color:var(--rosa)}
     g.addEventListener('click',function(e){ e.stopPropagation(); e.preventDefault(); openCk(name,im); });
   });
 
+  // México se preselecciona si el navegador está en zona horaria mexicana
+  function guess(){ try{ var z=Intl.DateTimeFormat().resolvedOptions().timeZone||'';
+    return /^America\/(Mexico_City|Monterrey|Merida|Cancun|Chihuahua|Ciudad_Juarez|Ojinaga|Matamoros|Mazatlan|Bahia_Banderas|Hermosillo|Tijuana)$/.test(z)?'mx':null; }catch(e){ return null; } }
   function openCk(name,im){
-    var it=SHOP[name]; S={name:name,size:it.sizes.length===1?it.sizes[0]:null,dest:null,pay:null,ref:null};
+    var it=SHOP[name]; S={name:name,size:it.sizes.length===1?it.sizes[0]:null,dest:null,pay:'card',ref:null};
+    var L=dests(); if(L.length===1) S.dest=L[0].id; else { var g=guess(); if(g) S.dest=g; }
     $('ckn').textContent=name; $('ckpp').textContent=(it.usd>=10?'US$'+it.usd+' · ':'')+m(it.mxn);
     $('cki').src=im?im.src:''; $('cki').alt=name;
-    $('cksizes').closest('.cks').style.display=it.noSize?'none':'';
+    $('cksw').style.display=it.noSize?'none':''; $('ckdn').textContent=it.noSize?'1':'2';
     $('cksizes').innerHTML=it.sizes.map(function(s){return '<button type="button" class="chip'+(S.size===s?' on':'')+'" data-s="'+s+'">'+s+'</button>';}).join('');
-    if(dests().length===1) S.dest=dests()[0].id;
-    $('ckdest').innerHTML=dests().map(function(d){return '<button type="button" class="chip'+(S.dest===d.id?' on':'')+'" data-d="'+d.id+'">'+d.name+'<small>'+d.eta+' · '+(d.mxn?'envío '+m(d.mxn):'envío incluido')+'</small></button>';}).join('');
-    if(S.dest&&dest().country) $('f_p').value=dest().country;
-    $('ckerr').textContent=''; show(1); totals();
+    $('ckdest').innerHTML=L.map(function(d){return '<button type="button" class="chip'+(S.dest===d.id?' on':'')+'" data-d="'+d.id+'">'+d.name+'<small>'+d.eta+' · '+(d.mxn?'envío '+m(d.mxn):'envío incluido')+'</small></button>';}).join('');
+    $('ckerr').textContent=''; totals();
     $('ck').classList.add('on'); $('ck').scrollTop=0; document.body.style.overflow='hidden';
   }
   function closeCk(){ $('ck').classList.remove('on'); document.body.style.overflow=''; }
-  function show(n){ $('ck1').style.display=n===1?'':'none'; $('ck2').style.display=n===2?'':'none'; $('ckt').textContent=n===1?'Tu pedido':'Pago'; $('ck').scrollTop=0; }
   function dest(){ var L=dests(); for(var i=0;i<L.length;i++) if(L[i].id===S.dest) return L[i]; return null; }
   function sum(){ var it=SHOP[S.name],d=dest(); return {mxn:it.mxn+(d?d.mxn:0),usd:it.usd+(d?d.usd:0)}; }
   function totals(){
     var it=SHOP[S.name],d=dest(),t=sum();
-    var html='<div><span>'+S.name+(S.size&&szt()?' · '+szt():'')+'</span><span>'+m(it.mxn)+'</span></div>'+
+    $('cktot').innerHTML='<div><span>'+S.name+(S.size&&szt()?' · '+szt():'')+'</span><span>'+m(it.mxn)+'</span></div>'+
       '<div><span>Envío'+(d?' · '+d.name+' · '+d.eta:'')+'</span><span>'+(d?(d.mxn?m(d.mxn):'Incluido'):'Elige destino')+'</span></div>'+
       '<div class="T"><span>Total</span><span>'+m(t.mxn)+'<small>≈ US$'+t.usd+(d&&d.country!=='México'?' · impuestos de importación no incluidos':'')+'</small></span></div>';
-    $('cktot').innerHTML=html; $('cktot2').innerHTML=html;
+    $('ckgo').textContent=(S.size&&d)?'Pagar · '+m(t.mxn):'Pagar con tarjeta';
   }
   $('cksizes').addEventListener('click',function(e){ var b=e.target.closest('.chip'); if(!b)return;
-    S.size=isNaN(+b.dataset.s)?b.dataset.s:+b.dataset.s; this.querySelectorAll('.chip').forEach(function(c){c.classList.toggle('on',c===b);}); totals(); });
+    S.size=isNaN(+b.dataset.s)?b.dataset.s:+b.dataset.s; this.querySelectorAll('.chip').forEach(function(c){c.classList.toggle('on',c===b);}); $('ckerr').textContent=''; totals(); });
   $('ckdest').addEventListener('click',function(e){ var b=e.target.closest('.chip'); if(!b)return;
-    S.dest=b.dataset.d; this.querySelectorAll('.chip').forEach(function(c){c.classList.toggle('on',c===b);});
-    var d=dest(); if(d.country) $('f_p').value=d.country; else if($('f_p').value==='México') $('f_p').value=''; totals(); });
+    S.dest=b.dataset.d; this.querySelectorAll('.chip').forEach(function(c){c.classList.toggle('on',c===b);}); $('ckerr').textContent=''; totals(); });
   $('cksz').addEventListener('click',closeCk);
   $('ckx').addEventListener('click',closeCk);
   document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeCk(); });
 
-  var F=['f_n','f_e','f_t','f_a','f_c','f_s','f_z','f_p'];
-  F.forEach(function(i){ $(i).addEventListener('input',function(){ this.classList.remove('bad'); $('ckerr').textContent=''; }); });
-  function val(i){return $(i).value.trim();}
-  $('ckgo').addEventListener('click',function(){
-    var err='';
-    F.forEach(function(i){ $(i).classList.toggle('bad',!val(i)); });
-    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(val('f_e'))) $('f_e').classList.add('bad');
-    if(!S.size) err='Elige tu talla.';
-    else if(!S.dest) err='Elige a dónde va tu par.';
-    else if(document.querySelector('.fld input.bad')) err='Revisa los campos marcados en rosa.';
-    $('ckerr').textContent=err; if(err) return;
-    if(!S.ref) S.ref='M'+Date.now().toString(36).slice(-4).toUpperCase()+Math.floor(Math.random()*90+10);
-    $('ckref').textContent=S.ref;
-    totals(); pick('card'); $('ckdone').style.display='none'; show(2);
-  });
-  function pick(p){ S.pay=p;
-    document.querySelectorAll('#ckpay .chip').forEach(function(c){c.classList.toggle('on',c.dataset.pay===p);});
-    $('pcard').style.display='';
-    var on=!!plink();
-    $('cksend2').textContent=on?'Pagar con tarjeta · '+m(sum().mxn):'Enviar pedido · pedir link';
-    $('pcardnote').innerHTML=on
-      ?'Pagas en la página segura de <b>Stripe</b> (Visa, Mastercard, Amex, Apple Pay, Google Pay). Ahí confirmas tu dirección de envío. Tu recibo llega a tu correo.<span style="display:block;margin-top:6px;font-style:italic;color:#5A5348">You pay on Stripe\'s secure page and confirm your shipping address there. Charged in MXN.</span>'
-      :'Toca el botón: se abre tu correo con el pedido ya escrito. Envíalo y te respondemos con un <b>link de pago seguro</b> (Visa, Mastercard, Amex). Tu par queda apartado 24 horas.<span style="display:block;margin-top:6px;font-style:italic;color:#5A5348">Tap the button: your email app opens with the order already written. Send it and we reply with a secure payment link. Charged in MXN.</span>'; }
-  $('ckpay').addEventListener('click',function(e){ var b=e.target.closest('.chip'); if(b) pick(b.dataset.pay); });
-  $('ckback').addEventListener('click',function(){ show(1); });
-
   function orderText(){
     var it=SHOP[S.name],d=dest(),t=sum();
-    return ['PEDIDO MANCHA '+S.ref,'',
-      'Modelo: '+S.name,'Talla: '+(szt()||'única'),
-      'Destino: '+d.name+' ('+d.eta+')',
-      'Precio: '+m(it.mxn),'Envío: '+(d.mxn?m(d.mxn)+' (DHL Express)':'incluido'),
-      'TOTAL: '+m(t.mxn)+' (≈ US$'+t.usd+')',
-      'Pago: Tarjeta — por favor envíenme el link de pago','',
-      'Nombre: '+val('f_n'),'Email: '+val('f_e'),'Teléfono: '+val('f_t'),
-      'Dirección: '+val('f_a'),'Ciudad: '+val('f_c'),'Estado/Provincia: '+val('f_s'),'CP: '+val('f_z'),'País: '+val('f_p')].join('\n');
+    return ['PEDIDO MANCHA '+S.ref,'','Modelo: '+S.name,'Talla: '+(szt()||'única'),'Destino: '+d.name+' ('+d.eta+')',
+      'TOTAL: '+m(t.mxn)+' (≈ US$'+t.usd+')','','Por favor envíenme el link de pago con tarjeta.'].join('\n');
   }
-  function send(){
-    var sub='Pedido MANCHA '+S.ref+' · '+S.name+(szt()?' '+szt():'');
-    window.location.href='mailto:'+ORDERS+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(orderText());
-    $('ckdone').style.display='';
-  }
-  function payCard(){
-    var u=plink(); if(!u){ send(); return; }
+  $('ckgo').addEventListener('click',function(){
+    var err=!S.size?'Elige tu talla.':!S.dest?'Elige a dónde va tu par.':'';
+    $('ckerr').textContent=err; if(err) return;
+    if(!S.ref) S.ref='M'+Date.now().toString(36).slice(-4).toUpperCase()+Math.floor(Math.random()*90+10);
+    var u=plink();
+    if(!u){ window.location.href='mailto:'+ORDERS+'?subject='+encodeURIComponent('Pedido MANCHA '+S.ref+' · '+S.name)+'&body='+encodeURIComponent(orderText()); return; }
     var id=(S.ref+'_'+S.name+(szt()?'_US'+String(S.size).replace('.','-'):'')).normalize('NFD').replace(/[^A-Za-z0-9_-]/g,'');
-    window.location.href=u+(u.indexOf('?')<0?'?':'&')+'client_reference_id='+encodeURIComponent(id)+'&prefilled_email='+encodeURIComponent(val('f_e'));
-  }
-  $('cksend2').addEventListener('click',payCard);
-  function copy(txt,ok){
-    function done(){ say(ok); }
-    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(done,function(){fb();}); } else fb();
-    function fb(){ var a=document.createElement('textarea'); a.value=txt; a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select();
-      try{document.execCommand('copy'); done();}catch(x){ say('Mantén presionado para copiar'); } document.body.removeChild(a); }
-  }
-  $('ckcopy').addEventListener('click',function(){ copy(orderText(),'Pedido copiado'); });
+    $('ckgo').textContent='Abriendo pago seguro…';
+    window.location.href=u+(u.indexOf('?')<0?'?':'&')+'client_reference_id='+encodeURIComponent(id);
+  });
+  window.addEventListener('pageshow',function(){ if($('ck').classList.contains('on')&&S.name) totals(); });
   t.style.zIndex='9500';
 
   document.getElementById('join').addEventListener('click',function(){
