@@ -699,7 +699,7 @@ footer a:hover{color:var(--rosa)}
       <div class="cks" style="padding-top:0"><h4><i>4</i>¿Cómo pagas?</h4>
         <div class="dest" id="ckpay">
           <button type="button" class="chip" data-pay="spei">Transferencia SPEI<small>Desde cualquier banco de México. Inmediata.</small></button>
-          <button type="button" class="chip" data-pay="card">Tarjeta<small>Link de pago de Mercado Pago a tu correo. Any country.</small></button>
+          <button type="button" class="chip" data-pay="card">Tarjeta<small>Pago seguro con Stripe. Visa, Mastercard, Amex. Any country.</small></button>
         </div></div>
 
       <div id="pspei" style="display:none;margin-top:16px">
@@ -716,8 +716,8 @@ footer a:hover{color:var(--rosa)}
 
       <div id="pcard" style="display:none;margin-top:16px">
         <div class="tot" id="cktot2" style="margin-top:0"></div>
-        <p class="note">Toca el botón: se abre tu correo con el pedido ya escrito. Envíalo y te respondemos con un <b>link de pago seguro de Mercado Pago</b> (Visa, Mastercard, Amex). Tu par queda apartado 24 horas. <span style="display:block;margin-top:6px;font-style:italic;color:#5A5348">Tap the button: your email app opens with the order already written. Send it and we reply with a secure Mercado Pago payment link. Charged in MXN.</span></p>
-        <button type="button" class="ckgo" id="cksend2">Enviar pedido · pedir link</button>
+        <p class="note" id="pcardnote"></p>
+        <button type="button" class="ckgo" id="cksend2">Pagar con tarjeta</button>
       </div>
 
       <div id="ckdone" style="display:none">
@@ -774,6 +774,8 @@ footer a:hover{color:var(--rosa)}
   ];
   function $(i){return document.getElementById(i);}
   function m(n){return '$'+n.toLocaleString('en-US')+' MXN';}
+  // Links de pago de Stripe, uno por destino (precio del par + envío). Vacío = se pide el link por correo.
+  var STRIPE={mx:'https://buy.stripe.com/14AdRagF19K32v97NG9MY00',us:'https://buy.stripe.com/dRmcN6dsP4pJ8Tx2tm9MY01',la:'https://buy.stripe.com/6oUdRafAX6xR7Pt6JC9MY02',eu:'https://buy.stripe.com/9B69AUfAX8FZ3zdd809MY03'};
   var S={name:null,size:null,dest:null,pay:null,ref:null};
 
   // estado de stock en las cartas
@@ -836,7 +838,12 @@ footer a:hover{color:var(--rosa)}
   });
   function pick(p){ S.pay=p;
     document.querySelectorAll('#ckpay .chip').forEach(function(c){c.classList.toggle('on',c.dataset.pay===p);});
-    $('pspei').style.display=p==='spei'?'':'none'; $('pcard').style.display=p==='card'?'':'none'; }
+    $('pspei').style.display=p==='spei'?'':'none'; $('pcard').style.display=p==='card'?'':'none';
+    var on=!!STRIPE[S.dest];
+    $('cksend2').textContent=on?'Pagar con tarjeta · '+m(sum().mxn):'Enviar pedido · pedir link';
+    $('pcardnote').innerHTML=on
+      ?'Pagas en la página segura de <b>Stripe</b> (Visa, Mastercard, Amex, Apple Pay, Google Pay). Ahí confirmas tu dirección de envío. Tu recibo llega a tu correo.<span style="display:block;margin-top:6px;font-style:italic;color:#5A5348">You pay on Stripe\'s secure page and confirm your shipping address there. Charged in MXN.</span>'
+      :'Toca el botón: se abre tu correo con el pedido ya escrito. Envíalo y te respondemos con un <b>link de pago seguro</b> (Visa, Mastercard, Amex). Tu par queda apartado 24 horas.<span style="display:block;margin-top:6px;font-style:italic;color:#5A5348">Tap the button: your email app opens with the order already written. Send it and we reply with a secure payment link. Charged in MXN.</span>'; }
   $('ckpay').addEventListener('click',function(e){ var b=e.target.closest('.chip'); if(b) pick(b.dataset.pay); });
   $('ckback').addEventListener('click',function(){ show(1); });
 
@@ -847,7 +854,7 @@ footer a:hover{color:var(--rosa)}
       'Destino: '+d.name+' ('+d.eta+')',
       'Precio: '+m(it.mxn),'Envío: '+(d.mxn?m(d.mxn)+' (DHL Express)':'incluido'),
       'TOTAL: '+m(t.mxn)+' (≈ US$'+t.usd+')',
-      'Pago: '+(S.pay==='spei'?'Transferencia SPEI — adjunto mi comprobante':'Tarjeta — por favor envíenme el link de pago de Mercado Pago'),'',
+      'Pago: '+(S.pay==='spei'?'Transferencia SPEI — adjunto mi comprobante':'Tarjeta — por favor envíenme el link de pago'),'',
       'Nombre: '+val('f_n'),'Email: '+val('f_e'),'Teléfono: '+val('f_t'),
       'Dirección: '+val('f_a'),'Ciudad: '+val('f_c'),'Estado/Provincia: '+val('f_s'),'CP: '+val('f_z'),'País: '+val('f_p')].join('\n');
   }
@@ -856,7 +863,12 @@ footer a:hover{color:var(--rosa)}
     window.location.href='mailto:'+ORDERS+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(orderText());
     $('ckdone').style.display='';
   }
-  $('cksend1').addEventListener('click',send); $('cksend2').addEventListener('click',send);
+  function payCard(){
+    var u=STRIPE[S.dest]; if(!u){ send(); return; }
+    var id=(S.ref+'_'+S.name+'_EU'+S.size).normalize('NFD').replace(/[^A-Za-z0-9_-]/g,'');
+    window.location.href=u+(u.indexOf('?')<0?'?':'&')+'client_reference_id='+encodeURIComponent(id)+'&prefilled_email='+encodeURIComponent(val('f_e'));
+  }
+  $('cksend1').addEventListener('click',send); $('cksend2').addEventListener('click',payCard);
   function copy(txt,ok){
     function done(){ say(ok); }
     if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(done,function(){fb();}); } else fb();
