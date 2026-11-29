@@ -330,8 +330,9 @@ footer a:hover{color:var(--rosa)}
   letter-spacing:.08em;text-transform:uppercase;padding:5px 8px}
 #ckpitch{margin:0;padding:14px 16px 0;font-size:15px;line-height:1.45}
 #ckgal{background:var(--tinta);border-bottom:4px solid var(--tinta)}
-#ckgal .main{display:block;width:100%;aspect-ratio:4/5;max-height:72vh;object-fit:cover;background:#222}
+#ckgal .main{display:block;width:100%;height:min(72vh,620px);object-fit:contain;background:#141418}
 #ckgal .th{display:flex;gap:8px;padding:8px;background:var(--tinta)}
+#ckgal .th{overflow-x:auto;scrollbar-width:thin}
 #ckgal .th button{flex:0 0 64px;height:64px;padding:0;border:3px solid #3A3A40;background:none;cursor:pointer}
 #ckgal .th button.on{border-color:var(--maiz)}
 #ckgal .th img{width:100%;height:100%;object-fit:cover;display:block}
@@ -837,6 +838,8 @@ footer a:hover{color:var(--rosa)}
   // México se preselecciona si el navegador está en zona horaria mexicana
   function guess(){ try{ var z=Intl.DateTimeFormat().resolvedOptions().timeZone||'';
     return /^America\/(Mexico_City|Monterrey|Merida|Cancun|Chihuahua|Ciudad_Juarez|Ojinaga|Matamoros|Mazatlan|Bahia_Banderas|Hermosillo|Tijuana)$/.test(z)?'mx':null; }catch(e){ return null; } }
+  var SLUG={'El Pinto':'pinto','El Cenizo':'cenizo','El Granizo':'granizo','La Salina':'salina','El Bayo':'bayo'};
+  var EXTRA=[['hombre','Ambientación IA'],['mujer','Ambientación IA'],['arriba','Vista de arriba · IA'],['taller','El taller · ambientación IA']];
   var PITCH={
     'El Pinto':'Moteado de Los Altos de Jalisco. Cada mancha cae donde la piel quiso, así que nadie más va a traer este par.',
     'El Cenizo':'Gris ceniza de Aguascalientes con cuello blanco. Va con todo y no se parece a nada que hayas visto en una tienda.',
@@ -853,11 +856,16 @@ footer a:hover{color:var(--rosa)}
     var q=function(sel){ return document.querySelector(sel+'[data-name="'+name+'"] img'); };
     var all=[[big,null],[q('.calle figure'),'Puesto'],[document.querySelector('#realpics img[data-name="'+name+'"]'),'Foto real · Víctor'],[q('.pieles figure'),'La piel'],[im,'Estudio']];
     var pics=[],seen=[]; all.forEach(function(x){ var e=x[0]; if(e&&seen.indexOf(e)<0){ seen.push(e); pics.push({src:e.src,alt:e.alt||name,cap:x[1]}); } });
+    if(SLUG[name]){ var ex=EXTRA.map(function(e){ return {src:'img/'+SLUG[name]+'-'+e[0]+'.jpg',alt:name+' — '+e[1],cap:e[1]}; });
+      pics.splice(Math.min(2,pics.length),0,ex[0],ex[1],ex[2]); pics.push(ex[3]); }
     pics.forEach(function(p){ if(!p.cap){ var o=all.filter(function(x){return x[0]&&x[0].src===p.src&&x[1];})[0]; p.cap=o?o[1]:''; } });
     var gi=0; function show(i){ gi=(i+pics.length)%pics.length; var p=pics[gi]; $('ckgm').src=p.src; $('ckgm').alt=p.alt; $('ckgc').textContent=p.cap+' · '+(gi+1)+'/'+pics.length;
       $('ckgt').querySelectorAll('button').forEach(function(x,k){x.classList.toggle('on',k===gi);}); }
     $('ckgal').style.display=pics.length?'':'none';
-    $('ckgt').innerHTML=pics.map(function(p,i){return '<button type="button" data-i="'+i+'" aria-label="'+p.cap+'"><img alt="" src="'+p.src+'"></button>';}).join('');
+    $('ckgt').innerHTML=pics.map(function(p,i){return '<button type="button" data-i="'+i+'" aria-label="'+p.cap+'"><img alt="" loading="lazy" src="'+p.src+'"></button>';}).join('');
+    $('ckgt').querySelectorAll('img').forEach(function(t,i){ t.onerror=function(){ var src=pics[i]&&pics[i].src; var k=-1; pics.forEach(function(p,j){ if(p.src===src) k=j; });
+      if(k<0) return; pics.splice(k,1); t.parentNode.remove(); $('ckgt').querySelectorAll('button').forEach(function(b,j){ b.dataset.i=j; });
+      if(gi>=pics.length) gi=0; show(gi); }; });
     $('ckgt').onclick=function(e){ var b=e.target.closest('button'); if(b) show(+b.dataset.i); };
     $('ckgp').onclick=function(){ show(gi-1); }; $('ckgn').onclick=function(){ show(gi+1); };
     $('ckgm').onclick=function(){ show(gi+1); };
